@@ -1,0 +1,13 @@
+flask
+faster-whisper
+yt-dlp
+requests
+python-dotenv
+wikipedia
+pydantic
+pandas
+numpy
+streamlit
+plotly
+scipy
+scikit-learn
