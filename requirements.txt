@@ -5,9 +5,6 @@ requests
 python-dotenv
 wikipedia
 pydantic
-pandas
-numpy
-streamlit
-plotly
-scipy
-scikit-learn
+gTTS
+manim
+google-genai

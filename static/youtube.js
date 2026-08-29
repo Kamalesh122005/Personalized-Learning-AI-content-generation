@@ -185,13 +185,36 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const blob = new Blob([JSON.stringify(notes, null, 2)], { type: "application/json" });
+    const text = formatNotes(notes, `${currentTopic} — ${level}`);
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
     const a = document.createElement("a");
     const safeTopic = currentTopic.toLowerCase().replace(/\s+/g, "-");
     a.href = URL.createObjectURL(blob);
-    a.download = `${safeTopic}-${level}-notes.json`;
+    a.download = `${safeTopic}-${level}-notes.txt`;
+    document.body.appendChild(a);
     a.click();
+    document.body.removeChild(a);
     URL.revokeObjectURL(a.href);
+  }
+
+  function formatNotes(notes, heading) {
+    const lines = [heading, "=".repeat(heading.length), ""];
+    if (notes.title) lines.push(notes.title, "");
+    if (notes.summary) lines.push("Summary", "-------", notes.summary, "");
+
+    const sections = [
+      ["Key Concepts", notes.key_concepts],
+      ["Definitions", notes.definitions],
+      ["Examples", notes.examples],
+      ["Learning Tips", notes.learning_tips],
+    ];
+    sections.forEach(([title, items]) => {
+      if (!Array.isArray(items) || !items.length) return;
+      lines.push(title, "-".repeat(title.length));
+      items.forEach((item) => lines.push(`• ${item}`));
+      lines.push("");
+    });
+    return lines.join("\n");
   }
 });
 

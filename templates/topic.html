@@ -147,6 +147,11 @@ async function generate(){
     document.getElementById("loading").style.display="none";
     btn.disabled = false;
 
+    if (!res.ok) {
+        document.getElementById("output").textContent = data.error || "Could not generate notes.";
+        return;
+    }
+
     document.getElementById("output").innerHTML = `
         <div class="card">
             <h2>${data.title}</h2>
@@ -165,11 +170,37 @@ async function generate(){
             <ul>${data.learning_tips.map(t=>`<li>${t}</li>`).join("")}</ul>
 
             <br>
+            <button type="button" id="download-notes">Download Notes (.txt)</button>
             <a href="/quiz">
                 <button>Take Quiz</button>
             </a>
         </div>
     `;
+
+    document.getElementById("download-notes").addEventListener("click", () => {
+        const text = formatNotesForDownload(data, topic, level);
+        const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+        const link = document.createElement("a");
+        const safeTopic = topic.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "topic";
+        link.href = URL.createObjectURL(blob);
+        link.download = `${safeTopic}-${level.toLowerCase()}-notes.txt`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(link.href);
+    });
+}
+
+function formatNotesForDownload(data, topic, level) {
+    const lines = [`${topic} — ${level} Notes`, "=".repeat(`${topic} — ${level} Notes`.length), ""];
+    if (data.summary) lines.push("Summary", "-------", data.summary, "");
+    [["Key Concepts", data.key_concepts], ["Definitions", data.definitions], ["Examples", data.examples], ["Learning Tips", data.learning_tips]].forEach(([heading, items]) => {
+        if (!Array.isArray(items) || !items.length) return;
+        lines.push(heading, "-".repeat(heading.length));
+        items.forEach(item => lines.push(`• ${item}`));
+        lines.push("");
+    });
+    return lines.join("\n");
 }
 
 </script>
